@@ -10,16 +10,28 @@
 /* ---------- Project grid (projects.html) ---------- */
 .project-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
 a.project {
+  position: relative;
   display: block;
   background: var(--panel);
-  padding: 1rem 1.1rem;
+  padding: 1rem 1.1rem 2.6rem;
   border-radius: var(--radius);
-  border: 2px solid transparent;
+  border: 2px solid #40372f;
+  box-shadow: 0 3px 8px rgba(0,0,0,.35);
   color: inherit;
   text-decoration: none;
-  transition: border-color .2s ease;
+  cursor: pointer;
+  transition: border-color .2s ease, transform .18s ease, box-shadow .18s ease;
 }
-a.project:hover { border-color: var(--accent); }
+/* Arrow in the corner: a resting hint that the whole card is a link */
+a.project::after {
+  content: "→";
+  position: absolute; right: 1rem; bottom: .7rem;
+  font-size: 1.4rem; font-weight: 700; line-height: 1;
+  color: var(--accent);
+  transition: transform .18s ease;
+}
+a.project:hover { border-color: var(--accent); transform: translateY(-4px) scale(1.025); box-shadow: 0 10px 20px rgba(0,0,0,.5); }
+a.project:hover::after { transform: translateX(5px); }
 a.project:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 
 /* ---------- Project page header ---------- */
@@ -160,5 +172,6 @@ dialog.lightbox::backdrop { background: rgba(0,0,0,.78); }
 
 @media (prefers-reduced-motion: reduce) {
   .pop { animation: none; }
-  .step-hold, .pitch-tab .dot, .shot .ph { transition: none; }
+  .step-hold, .pitch-tab .dot, .shot .ph, a.project, a.project::after, .btn { transition: none; }
+  .btn.projects-cta { animation: none; }
 }

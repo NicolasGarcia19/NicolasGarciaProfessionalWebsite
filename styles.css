@@ -61,7 +61,27 @@ body.climb-up .page { flex-direction: column-reverse; }
   font-weight: 600;
 }
 .btn.primary { background: var(--accent); color: #1f1c1a; }
-.btn:hover, .btn:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+.btn { transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease; }
+.btn:hover, .btn:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; transform: translateY(-2px) scale(1.05); box-shadow: 0 6px 14px rgba(0,0,0,.45); }
+.btn:not(.primary):hover { background: rgba(232,161,58,.18); }
+
+/* Hero: link buttons on the left, one big Projects button on the right */
+.hero-actions { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem 2rem; flex-wrap: wrap; margin-top: 1.25rem; }
+.hero-actions .buttons { margin-top: 0; }
+.btn.projects-cta {
+  padding: 1.1rem 2.2rem;
+  font-size: 1.35rem;
+  background: var(--accent); color: #1f1c1a;
+  border-color: #fff;
+  box-shadow: 0 0 0 0 rgba(232,161,58,.6), 0 6px 14px rgba(0,0,0,.4);
+  animation: ctaPulse 2.4s ease-in-out infinite;
+}
+.btn.projects-cta span { display: inline-block; transition: transform .15s ease; }
+.btn.projects-cta:hover span { transform: translateX(4px); }
+@keyframes ctaPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(232,161,58,.55), 0 6px 14px rgba(0,0,0,.4); }
+  50% { box-shadow: 0 0 0 8px rgba(232,161,58,0), 0 6px 14px rgba(0,0,0,.4); }
+}
 .small { color: var(--muted); margin: .75rem 0 0; }
 
 /* ---------- Fixed navigation buttons (Start the climb / Base Camp) ---------- */
@@ -224,6 +244,8 @@ body.climb-up .page { flex-direction: column-reverse; }
   .hero-top { grid-template-columns: 1fr; justify-items: center; text-align: center; }
   .ph.circle { width: 200px; }
   .about { text-align: left; }
+  .hero-actions { flex-direction: column; align-items: stretch; }
+  .btn.projects-cta { text-align: center; }
 
   .holds::before { left: 0; transform: none; }
   .level-holds { left: 0; }
@@ -238,6 +260,7 @@ body.climb-up .page { flex-direction: column-reverse; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card, .nav-btn { transition: none; }
+  .card, .nav-btn, .btn { transition: none; }
+  .btn.projects-cta { animation: none; }
   .card { opacity: 1; transform: none; }
 }

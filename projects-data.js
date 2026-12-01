@@ -87,6 +87,25 @@ window.PROJECTS = [
     ]
   },
   {
+    slug: 'project-7',
+    template: 'basic',
+    title: 'Serial Sinner: Snake on a Microcontroller',
+    summary: 'Recreated the classic Snake game on an FRDM-KL46Z using a linked list for the snake and a custom UART driver to render the game in a terminal.',
+    intro: 'The goal of this project was to recreate the classic game Snake on an FRDM-KL46Z microcontroller without using a dedicated display. The board runs all of the game logic and sends the game board over UART to a terminal on a host computer, where it is drawn with ASCII characters. The head of the snake is "@", the body is "o", and the apples are "+". The player controls the snake with external buttons wired to the board.',
+    image: 'images/projects/project-7.png',
+    tags: ['Embedded Systems', 'C', 'Python', 'UART', 'Cornell - ECE 3140'],
+    links: [],
+    pitches: [
+      { title: 'The goal', text: 'The goal of this project was to build a complete game on a bare microcontroller, handling everything from the low-level hardware to the game logic ourselves. Without a screen on the board, the game state had to be sent over UART and drawn in a terminal. The snake had to grow when it ate an apple, detect collisions with the walls and with itself, and end in either a game over or a win. We also wanted the snake to be able to grow as long as the available memory allowed, instead of being stuck at a fixed size.' },
+      { title: 'The approach', text: [
+        'We split the work into hardware configuration and software logic. On the hardware side, we configured the MKL46Z UART registers for serial transmission and set up the buttons using pull-up logic. The buttons connect to ground, so a pin reading 0 means that button was pressed, and that is turned into a direction for the game.',
+        'On the software side, the most important decision was to store the snake as a linked list instead of a fixed-size array. To move, a new head node is created with malloc in the current direction. If the snake did not eat an apple, the tail node is removed and returned to the heap with free. When an apple is eaten, the free is skipped for one frame so the snake grows by one. This means movement only needs pointer changes instead of copying every segment.',
+        'The game runs as a state machine with initialization, start screen, active gameplay, game over, and win states. Each frame, it reads the buttons, updates the snake, and then sends the board as a 2D array one row at a time over UART0. A "#" marks the start and end of each frame so the Python script on the computer can line up the rows, and that script only prints what it receives, so almost all of the work happens on the board. The onboard LEDs flash when the snake hits a wall or an apple.'
+      ] },
+      { title: 'The result', text: 'The finished game is fully playable in a terminal, with the board handling all of the logic and rendering. To test it, we pressed the buttons by hand to check for missed inputs and played long games to make sure the linked list could grow without crashing the board or slowing down the rendering. We also adjusted the Python script until the "#" markers lined up the frames correctly, and we drove the snake into the walls and into itself to confirm that the game over state and LED flashes always triggered. To check the win state, we played a full game on a small board with a slowed down snake.' }
+    ]
+  },
+  {
     slug: 'project-4',
     template: 'basic',
     title: 'Single-Cycle Microprocessor on FPGA',
@@ -96,9 +115,12 @@ window.PROJECTS = [
     tags: ['Computer Architecture', 'Verilog', 'FPGA', 'Cornell - ECE 2300'],
     links: [],
     pitches: [
-      { title: 'The problem', text: 'Placeholder' },
-      { title: 'The approach', text: ['Placeholder'] },
-      { title: 'The result', text: 'Placeholder' }
+      { title: 'The goal', text: 'The goal of this project was to design a single-cycle microprocessor in Verilog that could run complete multi-instruction programs on an FPGA. Every instruction had to finish fetch, decode, execute, and writeback within one clock period, and the processor had to run different programs, including ones with branches and a halt, without any changes to the hardware.' },
+      { title: 'The approach', text: [
+        'We built the processor in Quartus as a set of separate Verilog modules: the program counter, instruction memory, register file, ALU, and data memory. An instruction decoder turns each opcode into the control signals that run the datapath, and multiplexers route data between the units.',
+        'Sign extension formats the immediate values for different instruction types, and PC selection logic chooses between the next sequential instruction and a branch target. We also added halt logic so a program can stop cleanly.'
+      ] },
+      { title: 'The result', text: 'The finished processor ran multi-instruction programs on the FPGA board with working branching and halting. We verified it by running complete programs, testing both conditional and unconditional branches, confirming that the halt stopped the program properly, and checking that each instruction completed in one clock period. Since everything happens in a single cycle, the timing is predictable and the control logic stays simple, and programs can be swapped without touching the design.' }
     ]
   },
   {
@@ -121,14 +143,17 @@ window.PROJECTS = [
     template: 'basic',
     title: 'Handwriting Recognition System ',
     summary: 'Built a handwriting recognition system using modular design and templated data structures for flexibility.',
-    intro: 'Placeholder short description.',
+    intro: 'The goal of this project was to build a handwriting recognition system in C++ that classifies handwritten digits from the MNIST database. The project is built around comparing different search strategies and the trade-off between accuracy and speed.',
     image: 'images/projects/project-6.png',
     tags: ['C/C++', 'Cornell - ECE 2400'],
     links: [],
     pitches: [
-      { title: 'The problem', text: 'Placeholder text.' },
-      { title: 'The approach', text: 'Placeholder text.' },
-      { title: 'The result', text: 'Placeholder text.' }
+      { title: 'The goal', text: 'The goal of this project was to classify handwritten digits (0-9) from the MNIST database, which has 60,000 training images and 10,000 test images that are each 28x28 pixels in grayscale. We wanted to compare several search strategies for finding the closest training image, and to build all of the data structures ourselves using templates so they would work with any data type.' },
+      { title: 'The approach', text: [
+        'We implemented three classifiers behind one shared interface. Linear search compares a new image against every training image using Euclidean distance. Binary search sorts the training images by intensity, uses a binary search to find the images closest in intensity, and then runs a Euclidean distance search only on those. Tree search stores the images in a binary search tree, travels partway down using intensity, and then searches the rest of that subtree exhaustively.',
+        'A parameter K controls how much of the tree is searched exhaustively. A higher K gives better accuracy but slower classification, and a lower K does the opposite. Underneath, we wrote a templated Vector with sorting and search functions, an Image class, and a Tree that takes custom comparison and distance function objects. These follow the Rule of Three and use exceptions for error handling. A Python GUI sits on top so digits can be classified through the C++ backend.'
+      ] },
+      { title: 'The result', text: 'The tree search classifier was the best balance of accuracy and speed, since it avoids comparing against the whole training set while still finding close matches. We tested it with unit tests, random tests, Valgrind for memory leaks, and code coverage analysis, and built the project with CMake so the three methods could be compared directly.' }
     ]
   }
 ];
